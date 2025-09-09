@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Binance Futures Trading Bot</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Header -->
+            <div class="col-12">
+                <nav class="navbar navbar-dark bg-dark">
+                    <div class="container-fluid">
+                        <span class="navbar-brand mb-0 h1">🚀 Binance Futures Trading Bot</span>
+                        <span class="navbar-text">
+                            {% if client_available %}
+                                <span class="badge bg-success">Connected</span>
+                            {% else %}
+                                <span class="badge bg-danger">Disconnected</span>
+                            {% endif %}
+                        </span>
+                    </div>
+                </nav>
+            </div>
+        </div>
+
+        <div class="row mt-3">
+            <!-- Trading Panel -->
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header">
+                        <ul class="nav nav-tabs card-header-tabs" id="tradingTabs" role="tablist">
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link active" id="market-tab" data-bs-toggle="tab" data-bs-target="#market" type="button" role="tab">Market Orders</button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="limit-tab" data-bs-toggle="tab" data-bs-target="#limit" type="button" role="tab">Limit Orders</button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="stop-limit-tab" data-bs-toggle="tab" data-bs-target="#stop-limit" type="button" role="tab">Stop-Limit</button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="oco-tab" data-bs-toggle="tab" data-bs-target="#oco" type="button" role="tab">OCO Orders</button>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="card-body">
+                        <div class="tab-content" id="tradingTabsContent">
+                            <!-- Market Orders Tab -->
+                            <div class="tab-pane fade show active" id="market" role="tabpanel">
+                                <form id="marketOrderForm">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label for="marketSymbol" class="form-label">Symbol</label>
+                                                <input type="text" class="form-control" id="marketSymbol" placeholder="BTCUSDT" required>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label for="marketSide" class="form-label">Side</label>
+                                                <select class="form-control" id="marketSide" required>
+                                                    <option value="BUY">BUY</option>
+                                                    <option value="SELL">SELL</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="marketQuantity" class="form-label">Quantity</label>
+                                        <input type="number" class="form-control" id="marketQuantity" step="0.00001" placeholder="0.01" required>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary">Place Market Order</button>
+                                </form>
+                            </div>
+
+                            <!-- Limit Orders Tab -->
+                            <div class="tab-pane fade" id="limit" role="tabpanel">
+                                <form id="limitOrderForm">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label for="limitSymbol" class="form-label">Symbol</label>
+                                                <input type="text" class="form-control" id="limitSymbol" placeholder="BTCUSDT" required>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label for="limitSide" class="form-label">Side</label>
+                                                <select class="form-control" id="limitSide" required>
+                                                    <option value="BUY">BUY</option>
+                                                    <option value="SELL">SELL</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label for="limitQuantity" class="form-label">Quantity</label>
+                                                <input type="number" class="form-control" id="limitQuantity" step="0.00001" placeholder="0.01" required>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label for="limitPrice" class="form-label">Price</label>
+                                                <input type="number" class="form-control" id="limitPrice" step="0.01" placeholder="45000" required>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary">Place Limit Order</button>
+                                </form>
+                            </div>
+
+                            <!-- Stop-Limit Orders Tab -->
+                            <div class="tab-pane fade" id="stop-limit" role="tabpanel">
+                                <form id="stopLimitOrderForm">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label for="stopLimitSymbol" class="form-label">Symbol</label>
+                                                <input type="text" class="form-control" id="stopLimitSymbol" placeholder="BTCUSDT" required>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label for="stopLimitSide" class="form-label">Side</label>
+                                                <select class="form-control" id="stopLimitSide" required>
+                                                    <option value="BUY">BUY</option>
+                                                    <option value="SELL">SELL</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-4">
+                                            <div class="mb-3">
+                                                <label for="stopLimitQuantity" class="form-label">Quantity</label>
+                                                <input type="number" class="form-control" id="stopLimitQuantity" step="0.00001" placeholder="0.01" required>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="mb-3">
+                                                <label for="stopPrice" class="form-label">Stop Price</label>
+                                                <input type="number" class="form-control" id="stopPrice" step="0.01" placeholder="44000" required>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="mb-3">
+                                                <label for="stopLimitPrice" class="form-label">Limit Price</label>
+                                                <input type="number" class="form-control" id="stopLimitPrice" step="0.01" placeholder="43500" required>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <button type="submit" class="btn btn-warning">Place Stop-Limit Order</button>
+                                </form>
+                            </div>
+
+                            <!-- OCO Orders Tab -->
+                            <div class="tab-pane fade" id="oco" role="tabpanel">
+                                <form id="ocoOrderForm">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label for="ocoSymbol" class="form-label">Symbol</label>
+                                                <input type="text" class="form-control" id="ocoSymbol" placeholder="BTCUSDT" required>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label for="ocoSide" class="form-label">Original Position Side</label>
+                                                <select class="form-control" id="ocoSide" required>
+                                                    <option value="BUY">BUY</option>
+                                                    <option value="SELL">SELL</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-4">
+                                            <div class="mb-3">
+                                                <label for="ocoQuantity" class="form-label">Quantity</label>
+                                                <input type="number" class="form-control" id="ocoQuantity" step="0.00001" placeholder="0.01" required>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="mb-3">
+                                                <label for="takeProfitPrice" class="form-label">Take Profit Price</label>
+                                                <input type="number" class="form-control" id="takeProfitPrice" step="0.01" placeholder="46000" required>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="mb-3">
+                                                <label for="stopLossPrice" class="form-label">Stop Loss Price</label>
+                                                <input type="number" class="form-control" id="stopLossPrice" step="0.01" placeholder="44000" required>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <button type="submit" class="btn btn-success">Place OCO Orders</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Info Panel -->
+            <div class="col-md-4">
+                <!-- Price Display -->
+                <div class="card mb-3">
+                    <div class="card-header">Price Checker</div>
+                    <div class="card-body">
+                        <div class="input-group mb-3">
+                            <input type="text" class="form-control" id="priceSymbol" placeholder="BTCUSDT">
+                            <button class="btn btn-outline-secondary" type="button" id="checkPrice">Check Price</button>
+                        </div>
+                        <div id="priceDisplay" class="alert alert-info d-none"></div>
+                    </div>
+                </div>
+
+                <!-- Open Orders -->
+                <div class="card mb-3">
+                    <div class="card-header">
+                        Open Orders
+                        <button class="btn btn-sm btn-outline-primary float-end" id="refreshOrders">Refresh</button>
+                    </div>
+                    <div class="card-body">
+                        <div id="openOrdersList">
+                            <p class="text-muted">Enter a symbol and click refresh to view open orders</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Logs Section -->
+        <div class="row mt-3">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        Trading Logs
+                        <button class="btn btn-sm btn-outline-primary float-end" id="refreshLogs">Refresh</button>
+                    </div>
+                    <div class="card-body">
+                        <div id="logsContainer" style="height: 300px; overflow-y: scroll; background-color: #f8f9fa; padding: 10px; font-family: monospace;">
+                            <p class="text-muted">Logs will appear here...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

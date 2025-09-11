@@ -61,8 +61,8 @@ binance-futures-bot/
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/M-A-Yakout/test.git
-   cd test
+   git clone https://github.com/M-A-Yakout/Trading-Bot.git
+   cd Trading-Bot
    ```
 
 2. **Install dependencies**
